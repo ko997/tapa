@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>타파</title>
+<meta name="claude:search" content="스트레스받을 때 키보드를 막 두드려 부수는 웹 게임. 비 오는 호수에 서 있는 콘크리트 글자를 자판을 막 쳐서 산산조각 내면, 폭풍이 걷히고 수면이 거울처럼 잔잔해진다. 부수고 싶은 말을 직접 새길 수도 있다. 막타자 게임, 스트레스 해소 게임, 3D 파괴 게임.">
+<meta name="description" content="스트레스받을 때 키보드를 막 두드려 부수는 웹 게임">
+<meta property="og:title" content="타파">
+<meta property="og:description" content="스트레스받을 때 키보드를 막 두드려 부수는 웹 게임">
+<meta property="og:image" content="https://ko997.github.io/tapa/docs/mash.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","rapier":"./lib/rapier.es.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="비 오는 호수에 콘크리트 글자가 서 있는 게임 화면"></canvas>
+<div id="load"><h1>타파</h1><p id="loadmsg">비구름을 모으는 중</p><i><b id="bar"></b></i><small>산의 지형: 미국 지질조사국(USGS) 3DEP 고도 자료, AWS Terrain Tiles</small></div>
+<div id="shade"></div>
+<div id="gate" hidden><button id="go0" type="button">눌러서 시작하기</button><p>그다음 아무 키나 막 치세요</p></div>
+<div id="hint" class="msg" hidden></div>
+<div id="hud" hidden><div class="stat"><span id="n">0</span><small>타</small></div><div class="stat"><span id="kps">0</span><small>타/초</small></div></div>
+<button id="enter" type="button" hidden aria-label="엔터 내려찍기"><span id="fill"></span><em>enter</em></button>
+<section id="calm" hidden>
+  <h2 id="done"></h2><p id="stat"></p>
+  <form id="carve" autocomplete="off"><label for="word">다음에 부술 말 <span id="cnt">0/6</span></label><div class="row"><input id="word" name="word" maxlength="24" placeholder="여섯 자까지" enterkeyhint="go" spellcheck="false"><button id="go">새기기</button></div><p id="note" role="status"></p><div id="sug"></div><button id="back" type="button" hidden>계속 부수기</button></form>
+  <p id="soft">아무 키나 천천히 눌러 보세요. 물결이 답합니다.</p>
+</section>
+<nav><button id="again" type="button">다른 말 새기기</button><button id="mute" type="button" aria-label="소리 크기 바꾸기">소리 보통</button><button id="full" type="button">전체 화면</button></nav>
+<div id="fail" hidden><h1>타파</h1><p></p><button id="retry" type="button">다시 열기</button><small id="why"></small></div>
+<script>
+// 본문 글꼴은 화면을 막지 않도록 나중에 붙인다
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap'; document.head.append(l); }
+// 무엇이 막혔는지 화면에 그대로 보여 준다
+window.tapaFail = e => {
+  console.error(e); const $ = i => document.getElementById(i), gl = !!document.createElement('canvas').getContext('webgl2');
+  $('load').hidden = true; $('gate').hidden = true; $('fail').hidden = false;
+  $('fail').querySelector('p').textContent = gl ? '게임을 여는 중에 문제가 생겼습니다. 다시 열어도 같으면 아래 글을 알려 주세요.' : '이 브라우저에서 3D 화면(WebGL 2)이 꺼져 있습니다. 브라우저 설정에서 하드웨어 가속을 켠 뒤 다시 열어 주세요.';
+  $('why').textContent = `${$('loadmsg').textContent} · ${e?.message || e}`.slice(0, 300);
+};
+document.getElementById('retry').onclick = () => location.reload();
+addEventListener('error', e => { if (e.target?.tagName === 'SCRIPT') window.tapaFail('파일을 받지 못했습니다: ' + e.target.src.split('/').pop()); else if (!document.getElementById('load').hidden && e.message) window.tapaFail(e.error || e.message); }, true);
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

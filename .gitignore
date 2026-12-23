@@ -1,0 +1,8 @@
+__pycache__/
+*.npy
+*.npz
+bake/dem/
+shots/*
+!shots/.gitkeep
+.DS_Store
+Thumbs.db
